@@ -80,7 +80,7 @@ jobs:
           cache: false
       - name: Save security evidence
         if: always()
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: security-${{ matrix.arch }}
           path: |
@@ -100,7 +100,7 @@ jobs:
           docker image inspect unbound-recursive:dev --format '{{.Id}}' > image-id.txt
           docker save unbound-recursive:dev -o image.tar
           sha256sum image.tar sbom.json vulnerabilities.json image-id.txt > SHA256SUMS
-      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           name: tested-${{ matrix.arch }}
