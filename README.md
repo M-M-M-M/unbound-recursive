@@ -4,7 +4,7 @@ A self-hosted recursive DNS resolver based on Unbound and Debian slim. No public
 recursive forwarder is used. The default deployment is private, not a public
 DNS service. DNSSEC authenticates signed DNS data; it does not encrypt recursion.
 
-**Status: 0.1.0-dev17 — security evidence and offline DNSSEC qualification, not production-qualified.**
+**Status: 0.1.0-dev18 — monitoring usability and release candidate preparation, not production-qualified.**
 Dev6 passed macOS M1 recovery tests; dev7 CI passed functional tests but was
 blocked by four CRITICAL findings. Dev8 replaces the in-container BIND DNS
 client with LDNS drill, retaining Debian upgrades, the CVE policy and empty
@@ -185,4 +185,12 @@ See [release candidate checklist](docs/RELEASE-CHECKLIST.md) for open gates.
 See the [current security review](docs/CURRENT-SECURITY-REVIEW.md) for the dated
 25 HIGH CVE triage and why the Debian LDNS probe is retained. The [Linux
 host acceptance runbook](docs/LINUX-ACCEPTANCE.md) is required before deployment.
-`make monitoring-measure` collects read-only storage and source-count snapshots.
+Dev17 operator evidence includes the deterministic DNSSEC test, a successful
+24-hour synthetic DNS soak and 49-hour monitoring storage/retention exercise.
+Dev18 leaves the resolver and its package/security policy unchanged. For the
+disposable lab, `make monitoring-measure` shows a compact storage/count row;
+`make monitoring-measure-raw` retains the diagnostic output. Use
+`make monitoring-watch` for a 30-second history, optionally set `WATCH_INTERVAL`,
+`WATCH_COUNT` and `WATCH_CSV`, and use `make monitoring-resources` for a single
+CPU/RAM/I/O snapshot of only the four lab services. See [monitoring](docs/MONITORING.md)
+for examples and the remaining acceptance checks.

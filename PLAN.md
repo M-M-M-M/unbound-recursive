@@ -85,3 +85,15 @@ policy. Record supplied dev16.1 native performance and scan evidence, review
 DNSSEC rejection before publication, and keep remaining host/notification/day
 acceptance gates explicit. See docs/CURRENT-SECURITY-REVIEW.md and
  docs/RELEASE-CHECKLIST.md. No production deployment or release approval.
+
+
+## dev18 operational finishing
+
+The dev17 day benchmark passed, and the 49-hour monitoring exercise showed
+physical retention and bounded storage over the observed period. Keep the
+resolver, image recipe and existing security gate unchanged. Add local-only
+measurement/watch/CSV/resource commands, retain strict Telegraf environment
+handling and document transient errors rather than investigating or altering
+the collection path. Review the real command smoke test, updated CVE scan,
+notification delivery and representative Linux acceptance before RC approval.
+No long-run repetition is planned unless a relevant component changes.

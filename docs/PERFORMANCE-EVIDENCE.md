@@ -177,3 +177,39 @@ also reported 72/72 monitoring operations tests and successful native
 comparison and re-scan workflows. No 24-hour endurance or real Internet
 capacity claim. The independent phase has a different initial cache state
 from the combined 70-minute run.
+
+
+## dev17 day soak — operator report completed 2026-12-01
+
+The supplied JSON/CSV/JSONL archive records a PASS for the independent
+100 q/s, 24 h synthetic cold UDP profile on macOS ARM64. Same immutable local
+resolver image ID as the local runtime audit; not the published CI index.
+
+| Metric | Observed |
+|---|---:|
+| Duration | 86400.0075 s |
+| Scheduled / sent | 8640000 / 8634329 |
+| Valid / timed out | 8634327 / 2 |
+| Emission | 99.93436% |
+| Valid of sent | 99.99998% |
+| Successful q/s | 99.93433 |
+| p95 / p99 | 1.91 / 4.61 ms |
+| Max latency | 871.89 ms |
+| Expired slots | 5671 |
+| Pending / ID / tail omissions | 0 / 0 / 0 |
+| Unmatched replies | 2 |
+| Resource samples per role | 2876 |
+| Maximum sample gap | 31.2125 s |
+| Sampler / clock diagnostics | 0 / 0 |
+| Rate-limited counter delta | 0 |
+| Recovery | PASS |
+
+The 99% emission, 99.99% validity and p99 <5 ms gates all passed, with
+complete resource coverage, healthy runtime and no qualification reasons.
+Both roles show stable late memory (resolver near 128 MiB, client near 16.3
+MiB). The two unmatched replies may be late but cannot be correlated to
+individual timeouts from aggregate evidence. No Internet capacity claim.
+The 24 h, 60 min at 1k and independent 10 min at 10k profiles together cover
+25 h 10 min, 18,203,792 successful replies and two timeouts; different runs
+and initial cache states, not one uninterrupted benchmark. Repeat only if a
+relevant change or failure invalidates the evidence.

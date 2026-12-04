@@ -7,6 +7,25 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added (dev18)
+
+- Compact read-only lab measurement, separate raw diagnostics, continuous
+  tabular watch with elapsed time, signed growth and rolling count delta,
+  configurable interval/row limit and optional private CSV history.
+- Lab-only Docker resource snapshot using the four selected Compose service IDs.
+- Offline measurement parsing, CSV safety and selection regression tests.
+- Record dev17 operator DNSSEC, security scans, 24-hour DNS soak and 49-hour
+  monitoring storage/retention evidence; retain actual notification and host
+  acceptance gates.
+
+### Changed (dev18)
+
+- Explicitly preserve the current Telegraf processor-after-aggregator setting;
+  retain strict environment handling. Document isolated collection/flush
+  warnings without changing collection, retry, interval or file handoff logic.
+- No production image recipe, DNS configuration, dependency or CVE policy
+  change; no new runtime packages, external destinations or release approval.
+
 ### Added (dev17)
 
 - Record the 26 November both-platform scan inventory and individual HIGH

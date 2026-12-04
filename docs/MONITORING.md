@@ -373,7 +373,7 @@ never deliberately interrupt a production datasource. External delivery
 cannot be qualified without an operator-approved destination.
 
 For storage, use a fresh lab without imported benchmark data. Run
-`make monitoring-measure` once the first sample is visible and again after
+`make monitoring-measure-raw` (dev18; `monitoring-measure` in dev17) once the first sample is visible and again after
 24 hours of normal `make monitoring-traffic` (on macOS use `caffeinate -is`).
 The command records UTC time, data and config KiB, actual retention metadata
 and count of one known field for the single lab source over the last 24 h.
@@ -388,3 +388,86 @@ interpret a negative delta as no disk use. The 24-hour DNS benchmark is a
 separate lab and does not populate this bucket automatically. Avoid running
 both simultaneously when evaluating strict load performance. Stop traffic
 before stopping or cleaning the disposable lab.
+
+
+## dev18: compact read-only measurements
+
+Run in the checkout, alongside `make monitoring-traffic` in another terminal:
+
+```sh
+make monitoring-measure
+make monitoring-measure-raw
+make monitoring-resources
+make monitoring-watch
+# Bounded smoke: two rows, two seconds apart plus command overhead
+make monitoring-watch WATCH_INTERVAL=2 WATCH_COUNT=2
+# Optional local history (new file only; directory is ignored by Git)
+mkdir -p monitoring-results
+make monitoring-watch WATCH_INTERVAL=30 WATCH_CSV=monitoring-results/history.csv
+```
+
+The compact measurement shows UTC, data/config/total KiB, count in the last
+24 hours, actual bucket retention and shard duration. Raw mode preserves the
+previous `du`, bucket listing and Flux CSV. Watch prints an accumulating table
+with monotonic elapsed time (from the first measurement start), total growth
+relative to its first row and change in the rolling count from its preceding
+row. Both deltas may be negative; they are not counts of newly inserted points.
+The header repeats every 20 rows. Interval defaults to 30 seconds (1–3600,
+sleep after completed measurement); count defaults to zero/unlimited, maximum
+1,000,000. Ctrl+C stops only the watcher. Failed commands or ambiguous output
+terminate with a nonzero exit; a successful query with no rows means zero
+matching samples. CSV also includes configuration size and retention metadata;
+paths are relative to the checkout or absolute, must not already exist, and
+are created with mode 0600 and flushed each row. Keep histories private.
+
+`monitoring-resources` selects exactly one running container for each of the
+four services in the validated disposable Compose project, then invokes
+`docker stats --no-stream` only for those IDs. This is a point-in-time CPU,
+RAM, network/block I/O and PID reading, not a time series or peak. The existing
+`monitoring-usage` remains a disk-only command. All new read-only commands
+may run alongside the collector, but require a running lab. They never
+start, stop or clean any service. Existing lab configuration is copied on
+creation; use a fresh disposable lab to test the new Telegraf setting.
+
+### Operator storage and retention qualification (2–4 December 2026)
+
+| Elapsed from initial measurement | Data KiB | Config KiB | Total KiB | Rolling 24 h samples |
+|---|---:|---:|---:|---:|
+| T0 | 592 | 8 | 600 | 2 |
+| 24 h 17 min | 3324 | 8 | 3332 | 16225 |
+| 49 h 02 min | 3132 | 8 | 3140 | 16157 |
+
+The supplied first-day history contains 2847 observations and a maximum data
+size of 3668 KiB. The final logs explicitly show expired shard groups and
+shards removed twice; retention was 24 h with 1 h shard groups. Final storage
+was 192 KiB lower than the first-day observation. This supports a 3–4 MiB
+InfluxDB footprint for this single-source lab and observed interval, not a
+production sizing guarantee, and excludes Grafana volumes, images and logs.
+The rolling count is not total ingest; the nominal 5 s sleep excludes overhead.
+
+| Service | Final CPU % | Final memory MiB | Limit MiB |
+|---|---:|---:|---:|
+| Unbound | 7.33 | 20.68 | 512 |
+| Telegraf | 0.10 | 44 | 256 |
+| Grafana | 0.63 | 145.5 | 768 |
+| InfluxDB | 0.37 | 125.8 | 768 |
+
+Total 335.98 MiB and 8.43% CPU in a single Docker snapshot; monitoring alone
+315.3 MiB and 1.10% CPU. No continuous resource series was collected for this
+exercise. The operator stopped traffic and cleaned the disposable lab.
+
+Eleven transient `inputs.file` missing-file errors were observed (nine in the
+first report, two more by the final report), plus two flush-overrun warnings
+and one collection-overrun warning in one short episode. Collection resumed;
+root cause is unknown. Operator classified these as non-blocking for RC and
+deferred investigation unless repeated/persistent or freshness alerts fire.
+Do not infer network latency caused a local file-open error. Dev18 does not
+change collection mechanics, retries or cadence. Telegraf 1.38.4 already uses
+strict environment handling; retain it and do not pass the compatibility flag.
+The explicit `skip_processors_after_aggregators = false` preserves the old
+setting ahead of the announced v1.40 default change; no processors/aggregators
+are configured in this lab. The strict-mode informational warning may remain.
+
+Actual Grafana firing and resolved notification delivery and separate No Data/
+Error acceptance remain manual, with operator-approved destinations only. No
+external destination or credentials are provisioned by this snapshot.

@@ -86,3 +86,32 @@ native builds, size and scan comparison before adoption.
 
 See [historical review](VULNERABILITY-REVIEW.md), [policy](../security/README.md),
 [release checklist](RELEASE-CHECKLIST.md).
+
+
+## dev18 update: supplied dev17 CI and local evidence (2026-11-26)
+
+The two new `security-*` archives were compared directly with both prior
+`rescan-*` archives. All four vulnerability multisets match on ID, binary
+package, installed version, severity, status and fixed version: 101 packages,
+324 occurrences, 148 IDs, 25 distinct HIGH IDs (76 occurrences), 132 MEDIUM,
+96 LOW, 20 UNKNOWN, zero CRITICAL and no fix version reported. The new CI
+Trivy reports date from 20:51 UTC on 26 November; their image IDs match their
+respective runtime audits. Local image sizes in CI: AMD64 116561864 bytes,
+ARM64 142289905 bytes. These are dated build scans, not current-day scans or
+proof of the subsequently published signed multiarchitecture index.
+
+The local ARM64 runtime audit and both CI audits agree: active module chain
+`validator iterator`, permissive validation disabled, DNSSEC stripping
+hardening enabled; Python compiled/linked but not configured, no Python
+executable in PATH, Expat linked, no Archive::Tar in perl-base. Neither Unbound
+nor drill directly links libpcap or libdbus in the inspected dependency lists.
+The APT simulation would remove exactly ldnsutils, libldns3t64, libpcap0.8t64
+and libdbus-1-3 on both CI architectures; no removal performed. Retain the
+LDNS package, including the three signing/verification tools used by the
+isolated DNSSEC fixture. Local fixture passed all four assertions; the CI
+security artifacts establish audits, not the complete DNSSEC test logs.
+
+No new policy exception, risk approval or production image change. Before
+RC, re-scan the exact approved candidate digest on both architectures and
+review actual security advisories, risk dispositions and signature/attestation
+verification. Dev18 does not represent a new Trivy scan or formal VEX.

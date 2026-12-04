@@ -8,21 +8,30 @@ use lib "$RealBin/../lib";
 use LocalDocker qw(require_local_docker);
 use lib $RealBin;
 use BenchmarkMetrics qw(report_lines);
+use MonitoringMeasure qw(parse_measurement watch_options watch_row open_csv csv_row container_id print_measurement print_watch_header print_watch_row);
 use Cwd qw(abs_path);
 use File::Path qw(make_path remove_tree);
 use File::Copy qw(copy);
 use Fcntl qw(:flock O_CREAT O_RDWR O_NOFOLLOW);
 use JSON::PP qw(decode_json encode_json);
-use Time::HiRes qw(sleep);
+use Time::HiRes qw(sleep clock_gettime CLOCK_MONOTONIC);
+use POSIX qw(strftime);
+use File::Spec;
+use IO::Handle;
 
 my $root = abs_path("$RealBin/..");
 my $dir = "$root/.monitoring-lab";
 my ($op,$report_path) = @ARGV;
-(@ARGV == 1 && $op =~ /\A(?:start|open|traffic|status|logs|usage|measure|retention|alerts|stop|clean)\z/ || @ARGV == 2 && $op eq 'benchmark-import')
-    or die "usage: labctl.pl start|open|traffic|status|logs|usage|measure|retention|alerts|stop|clean|benchmark-import REPORT\n";
+(@ARGV == 1 && $op =~ /\A(?:start|open|traffic|status|logs|usage|measure|measure-raw|watch|resources|retention|alerts|stop|clean)\z/ || @ARGV == 2 && $op eq 'benchmark-import')
+    or die "usage: labctl.pl start|open|traffic|status|logs|usage|measure|measure-raw|watch|resources|retention|alerts|stop|clean|benchmark-import REPORT\n";
 $< != 0 or die "run as a non-root Docker operator\n";
 require_local_docker();
 my ($benchmark_lp,$benchmark_run);
+my ($watch_interval, $watch_count, $watch_csv);
+if ($op eq 'watch') {
+    ($watch_interval, $watch_count) = @{watch_options($ENV{WATCH_INTERVAL}, $ENV{WATCH_COUNT})};
+    $watch_csv = File::Spec->rel2abs($ENV{WATCH_CSV}) if length($ENV{WATCH_CSV}//'');
+}
 if ($op eq 'benchmark-import') {
     defined($report_path) && !-l $report_path && -f $report_path && -s $report_path <= 5_000_000 or die "invalid report file\n";
     my $resolved=abs_path($report_path);
@@ -32,7 +41,7 @@ if ($op eq 'benchmark-import') {
 }
 umask 077;
 sysopen(my $lock, "$dir.lock", O_CREAT | O_RDWR | O_NOFOLLOW, 0600) or die "open lab lock: $!\n";
-if ($op !~ /\A(?:open|status|logs|usage|measure|retention)\z/) {
+if ($op !~ /\A(?:open|status|logs|usage|measure|measure-raw|watch|resources|retention)\z/) {
     flock($lock, LOCK_EX | LOCK_NB) or die "lab busy; stop monitoring-traffic with Ctrl+C first\n";
 }
 sub read_file {
@@ -88,6 +97,57 @@ local @ENV{qw(LAB_PASSWORD LAB_TOKEN LAB_UID LAB_GID COMPOSE_PROJECT_NAME COMPOS
 chdir $dir or die "chdir lab: $!\n";
 my @compose = ('docker','compose','--env-file','/dev/null','-p',$project,'-f','compose.yaml');
 sub compose { run(@compose, @_); }
+sub capture_compose {
+    open my $fh, '-|', @compose, @_ or die "start lab measurement: $!\n";
+    local $/;
+    my $output = <$fh> // '';
+    close $fh or die "lab measurement command failed\n";
+    return $output;
+}
+sub measurement {
+    my ($raw) = @_;
+    my $utc = strftime('%Y-%m-%dT%H:%M:%SZ',gmtime);
+    my @du = ('exec','-T','influxdb','du','-sk','/var/lib/influxdb2','/etc/influxdb2');
+    my @bucket = ('exec','-T','influxdb','influx','bucket','list','--org','lab','--name','resolver-lab');
+    # One known field and host gives one row per distinct stored source timestamp.
+    my $query = 'from(bucket: "resolver-lab") |> range(start: -24h) |> filter(fn: (r) => r._measurement == "unbound_snapshot" and r._field == "total_num_queries" and r.host == "resolver-lab") |> group() |> count(column: "_value")';
+    my @flux = ('exec','-T','influxdb','influx','query','--host','http://localhost:8086','--org','lab','--raw',$query);
+    if ($raw) {
+        STDOUT->autoflush(1);
+        print "UTC: $utc\n";
+        compose(@du);
+        compose(@bucket);
+        print "Stored source samples in last 24h (Flux CSV):\n";
+        compose(@flux);
+        return;
+    }
+    my $du = capture_compose(@du);
+    my $bucket = capture_compose(@bucket);
+    my $flux = capture_compose(@flux);
+    return parse_measurement($utc,$du,$bucket,$flux);
+}
+sub watch_measurements {
+    STDOUT->autoflush(1);
+    my $csv = defined($watch_csv) ? open_csv($watch_csv) : undef;
+    local $SIG{INT} = local $SIG{TERM} = sub { exit 0 };
+    my ($first, $previous, $start);
+    my $rows = 0;
+    while (1) {
+        my $now = clock_gettime(CLOCK_MONOTONIC);
+        my $m = measurement(0);
+        $first //= $m;
+        $start //= $now;
+        my $row = watch_row($m,$first,$previous,$now-$start);
+        print_watch_header() if $rows % 20 == 0;
+        print_watch_row($row);
+        if ($csv) { print {$csv} csv_row($row) or die "write watch CSV: $!\n"; }
+        $previous = $m;
+        ++$rows;
+        last if $watch_count && $rows >= $watch_count;
+        sleep $watch_interval;
+    }
+    close $csv or die "close watch CSV: $!\n" if $csv;
+}
 sub collect { run($^X, "$RealBin/collect-stats.pl", "$dir/metrics/unbound.lp"); }
 sub url {
     open my $fh, '-|', @compose, 'port','grafana','3000' or die "port lookup: $!\n";
@@ -138,16 +198,15 @@ if ($op eq 'start') {
 } elsif ($op eq 'status') { compose('ps'); }
 elsif ($op eq 'logs') { compose('logs','--tail=50'); }
 elsif ($op eq 'usage') { compose('exec','-T','influxdb','du','-sk','/var/lib/influxdb2','/etc/influxdb2'); }
-elsif ($op eq 'measure') {
-    # One field and host gives one row per distinct stored source timestamp.
-    # The query is read-only and may run alongside the foreground collector.
-    require POSIX;
-    print "UTC: ", POSIX::strftime('%Y-%m-%dT%H:%M:%SZ',gmtime), "\n";
-    compose('exec','-T','influxdb','du','-sk','/var/lib/influxdb2','/etc/influxdb2');
-    compose('exec','-T','influxdb','influx','bucket','list','--org','lab','--name','resolver-lab');
-    my $query = 'from(bucket: "resolver-lab") |> range(start: -24h) |> filter(fn: (r) => r._measurement == "unbound_snapshot" and r._field == "total_num_queries" and r.host == "resolver-lab") |> group() |> count(column: "_value")';
-    print "Stored source samples in last 24h (Flux CSV):\n";
-    compose('exec','-T','influxdb','influx','query','--host','http://localhost:8086','--org','lab','--raw',$query);
+elsif ($op eq 'measure') { print_measurement(measurement(0)); }
+elsif ($op eq 'measure-raw') { measurement(1); }
+elsif ($op eq 'watch') { watch_measurements(); }
+elsif ($op eq 'resources') {
+    my @ids;
+    for my $service (qw(unbound telegraf grafana influxdb)) {
+        push @ids, container_id(capture_compose('ps','--status','running','-q',$service));
+    }
+    run('docker','stats','--no-stream',@ids);
 }
 elsif ($op eq 'retention') { compose('exec','-T','influxdb','influx','bucket','list','--org','lab','--name','resolver-lab'); }
 elsif ($op eq 'stop') { compose('stop'); }

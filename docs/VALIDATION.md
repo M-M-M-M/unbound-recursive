@@ -397,3 +397,46 @@ before publication. 392 offline assertions / 21 files passed on Linux Perl
 5.40.1; Docker and Unbound binaries unavailable here. The actual zone signing,
 validation, dependency inspection, monitoring measure command and new CI
 steps require operator execution; no assertion of live success is made.
+
+## dev18 monitoring usability and evidence update
+
+Source: delivered dev17 ZIP, not a synchronized Git checkout. Reviewed actual
+operator security archives (both CI builds and both preceding re-scans), the
+local 4/4 DNSSEC result, the full day-soak JSON and the supplied monitoring
+measurements/logs. See CURRENT-SECURITY-REVIEW, PERFORMANCE-EVIDENCE and
+MONITORING. No raw logs or private configuration are included. The operator
+accepted occasional collection errors as non-blocking and cleaned the lab.
+No resolver recipe, DNS configuration, dependency or security policy change.
+
+New offline tests cover parsing actual command output, zero results, malformed
+and duplicate rows, negative growth and rolling count delta, long elapsed
+formatting, bounded watch options, exclusive private CSV creation and exact
+container selection. A separate command-level mock Docker test executes all
+four new commands as a non-root operator, verifies CSV rows, raw output order,
+resource selection and fail-closed query failure. It skips if invoked as root
+because the lab controller intentionally rejects root. No actual Docker,
+Grafana, Telegraf, InfluxDB, CI or new scanner run was available during
+preparation. Linux `make test-unit` passed 422 assertions across 22 executed
+files (the 23rd file skipped as root); the command mock separately passed
+13/13 as a non-root UID, for 435 executed assertions total. Perl syntax checks
+passed. `perltidy` and `perlcritic` were unavailable. Test real commands in a
+fresh disposable lab:
+
+```sh
+make monitoring-start
+# In another terminal: make monitoring-traffic
+make monitoring-measure
+make monitoring-measure-raw
+make monitoring-resources
+mkdir -p monitoring-results
+make monitoring-watch WATCH_INTERVAL=2 WATCH_COUNT=2 WATCH_CSV=monitoring-results/dev18-smoke.csv
+# Stop traffic with Ctrl+C, then:
+make monitoring-stop
+```
+
+Use a new CSV name if the file exists. Verify actual values, count changes,
+resource IDs and no interference with collection; exercise Ctrl+C on an
+unbounded watcher independently. Actual notification delivery and separate
+No Data/Error acceptance, representative Linux host review and current
+signed-image re-scan/risk approval remain required. Do not repeat long runs
+solely for the presentation change; no live success is asserted for dev18.
