@@ -115,3 +115,24 @@ No new policy exception, risk approval or production image change. Before
 RC, re-scan the exact approved candidate digest on both architectures and
 review actual security advisories, risk dispositions and signature/attestation
 verification. Dev18 does not represent a new Trivy scan or formal VEX.
+
+
+## dev18 published snapshot re-scan — 2026-12-04
+
+Operator verified Cosign index, SLSA provenance under the CUE policy, and both
+CycloneDX attestations. The supplied Trivy JSON reports for AMD64 and ARM64
+(created 21:20 UTC) both select manifest
+`sha256:cbf993c605fab453954cabe094cae9265f2ea6f5a67f2e7950f68d1cad7e1178`.
+Recomparison of all four supplied re-scan archives confirms identical finding
+keys between architectures for each snapshot. Dev18 has 101 installed
+packages, 300 findings (145 distinct IDs), 0 CRITICAL, 71 HIGH (24 distinct),
+121 MEDIUM, 91 LOW, 17 UNKNOWN; none reports a fixed version. Only OpenSSL,
+libssl3t64 and openssl-provider-legacy changed package version (3.5.9 to 3.5.10
+with Debian revision). Twelve IDs disappear, nine appear. Two prior HIGH IDs
+(CVE-2026-107494 and CVE-2026-124709) disappear; CVE-2026-137992 in libexpat1
+(duplicate XML attribute denial of service) is new HIGH. Expat is present via
+Python libraries, but no XML parser or Python module is configured in the DNS
+service; this is preliminary reachability assessment, not a VEX or approved
+non-exploitability claim. No exception or policy modification.
+Dev19 must be rebuilt, rescanned and signed independently; prior digests do
+not certify its startup logic or current package inventory.

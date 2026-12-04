@@ -28,7 +28,7 @@ backup-state:
 restore-state:
 	UNBOUND_IMAGE=unbound-recursive:dev ./scripts/state.sh restore
 test-unit:
-	RUN_DOCKER_TESTS=0 prove -v tests/vulnerability-gate.t tests/state-mock.t tests/confirmation.t tests/healthcheck.t tests/package-policy.t tests/deploy.t tests/export-stats.t tests/collect-stats.t tests/benchmark.t tests/benchmark-lab.t tests/benchmark-profiles.t tests/benchmark-identity.t tests/benchmark-async.t tests/benchmark-resources.t tests/monitoring-alert-config.t tests/benchmark-metrics.t tests/fixture-healthcheck.t tests/local-docker.t tests/command-runner.t tests/soak-verdict.t tests/dnssec-reply.t tests/monitoring-measure.t tests/monitoring-cli.t
+	RUN_DOCKER_TESTS=0 prove -v tests/vulnerability-gate.t tests/state-mock.t tests/confirmation.t tests/healthcheck.t tests/package-policy.t tests/deploy.t tests/export-stats.t tests/collect-stats.t tests/benchmark.t tests/benchmark-lab.t tests/benchmark-profiles.t tests/benchmark-identity.t tests/benchmark-async.t tests/benchmark-resources.t tests/monitoring-alert-config.t tests/benchmark-metrics.t tests/fixture-healthcheck.t tests/local-docker.t tests/command-runner.t tests/soak-verdict.t tests/dnssec-reply.t tests/monitoring-measure.t tests/monitoring-cli.t tests/gateway-acl.t tests/host-probe.t
 test-state:
 	RUN_DOCKER_TESTS=1 prove -v tests/state-live.t
 test-state-bind:

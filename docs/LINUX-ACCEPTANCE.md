@@ -1,4 +1,4 @@
-# Representative Linux host acceptance — dev17
+# Representative Linux host acceptance — dev19
 
 Use a disposable or explicitly approved non-production Linux host, on each
 supported architecture where practicable. Record date, actual OS/kernel,
@@ -15,8 +15,11 @@ This runbook complements [hardening](HARDENING.md) and [deployment](DEPLOYMENT.m
 - Review host firewall and Docker-managed rules (`nft list ruleset` or the
   host's applicable firewall tooling) with authorized administrative access.
   Verify both IPv4 and IPv6, including forwarding/NAT chains. Do not change
-  the firewall from this checklist. Confirm port 1053 and the configured
-  bridge subnet are free; do not publish on public addresses.
+  the firewall from this checklist. Confirm port 1053 and address-pool capacity, host routes and VPN routes;
+  inspect the actual allocated network, do not publish on public addresses.
+  Docker <28 has a documented same-L2 loopback publishing weakness. A host
+  maintenance project is separate from resolver development: do not upgrade
+  Docker, change SELinux or alter firewall rules as an implicit resolver step.
 - Use the existing documented protected bind-state directory or named
   volume. Check numeric ownership and effective UID mapping, parent path
   traversal, filesystem permissions, SELinux enforcing status/labels where
@@ -27,6 +30,27 @@ This runbook complements [hardening](HARDENING.md) and [deployment](DEPLOYMENT.m
   no extra mounts, no Docker socket or host namespaces. Inspect PID 1
   `Uid`, `Gid`, `CapEff`, `NoNewPrivs`, `Seccomp` in `/proc/1/status` and
   effective Docker resource/log limits. Compare with source hardening.
+
+## Legacy Docker qualification without publication
+
+On an approved Linux test host where loopback port isolation is not yet
+established, do not run the default published-port Compose profile or state
+integration suites. The following uses only disposable bridge/volume resources
+with no published ports and tests direct host-to-container IPv4 access:
+
+```sh
+make test-unit
+make build
+RUN_NETWORK_NO_PUBLISH=1 make test-network
+```
+
+This mode is Linux-only, requires authorized host access to the private bridge,
+and does not qualify public/loopback NAT, IPv6 or the host firewall. Even
+unpublished containers can be reachable through routing; verify the host and
+upstream forwarding policy first. Do not run it on a shared unreviewed host.
+Use an independently authorized external machine to check actual non-exposure.
+No production approval is implied. On a qualified host, normal tests below
+exercise the actual host loopback publications too.
 
 ## Local qualification and exact published artifact
 
@@ -69,8 +93,8 @@ Never purge a production state volume as an acceptance exercise.
 
 Record results independently for permissions, network/firewall, DNSSEC,
 backup/restore, digest verification, rollback, resource/log limits, actual
-notification delivery and observed storage growth. Run the separate 24 h
-endurance test on an uninterrupted machine; no production traffic generated.
+notification delivery and observed storage growth. Prior long-run evidence remains relevant to unchanged cache/DNSSEC and
+benchmark logic; repeat long runs only if a relevant regression or change warrants it.
 Review both runtime audit files and the current HIGH findings, named owner,
 mitigations and review dates. Do not tag or deploy the RC until the operator
 reviews all remaining gates in [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md).

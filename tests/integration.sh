@@ -42,7 +42,9 @@ for proto in udp tcp; do
     binding=$(docker port "$id" "5353/$proto")
     case "$binding" in 127.0.0.1:*) ;; *) fail "unsafe $proto publication: $binding";; esac
     [ "$(printf '%s\n' "$binding" | wc -l | tr -d ' ')" = 1 ] || fail 'multiple bindings'
+    case "$proto" in udp) udp_port=${binding##*:} ;; tcp) tcp_port=${binding##*:} ;; esac
 done
+perl "$(dirname "$0")/host-probe.pl" "$udp_port" "$tcp_port" || fail "host loopback UDP/TCP"
 docker compose exec -T unbound /usr/local/bin/healthcheck.sh || fail "local UDP health"
 docker compose exec -T unbound /usr/local/bin/healthcheck.sh --tcp || fail "local TCP health"
 # Reject unexpected BIND, LMDB or XML packages in the actual image.

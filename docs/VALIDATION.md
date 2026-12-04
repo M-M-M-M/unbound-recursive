@@ -440,3 +440,31 @@ unbounded watcher independently. Actual notification delivery and separate
 No Data/Error acceptance, representative Linux host review and current
 signed-image re-scan/risk approval remain required. Do not repeat long runs
 solely for the presentation change; no live success is asserted for dev18.
+
+
+## dev19 bridge portability
+
+Base is the latest operator export after three Dependabot merges, with its
+missing `.gitignore` restored from the delivered dev18 archive. No raw logs
+or host-specific inventory included. Operator reported dev18 local and CI
+qualification and supplied the private CSV evidence (11 rows, mode 0600,
+ignored). Dev18 re-scan comparison is in CURRENT-SECURITY-REVIEW.
+
+New tests exercise routing-table parsing and fail-closed rendering offline,
+exact synthetic DNS response handling using local UDP/TCP fixture sockets,
+and the real isolated Docker suite: simultaneous auto bridges, gateway /32
+only, host UDP/TCP, same-bridge refusal, internal bridge with no default route,
+restart and effective process security. The native build job adds this gate
+before publishing. `RUN_NETWORK_NO_PUBLISH=1 make test-network` is restricted
+to Linux on an approved test host. It does not qualify published-port NAT.
+State recovery now consumes auto-IPAM directly. `make test` tests actual host
+ports in addition to in-container DNSSEC, cache and hardening.
+Docker and Unbound are not installed in the preparation environment; real
+container startup, host NAT, Linux SELinux and signed rollback remain pending.
+Do not repeat long runs absent relevant regression; use existing short
+benchmark and monitoring integration checks.
+
+Local preparation on Linux Perl 5.40.1: `make test-unit` as non-root passed
+503 assertions across 25 files (60 new routing/rendering assertions and eight
+host DNS probe assertions). The offline test sockets are local loopback only.
+Both historical dev18 Trivy reports pass the unchanged vulnerability gate.

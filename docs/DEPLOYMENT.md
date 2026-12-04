@@ -72,12 +72,49 @@ approved override that binds only a specific private interface; require host
 and upstream firewall allowlists for UDP/TCP, plus matching Unbound ACLs.
 Inspect Docker NAT and actual client source addresses. Do not rely on UFW or
 application ACL alone: Docker forwarding may bypass host INPUT rules. Test
-outside access and IPv6 independently. Default ACL trusts the dedicated bridge,
-including its gateway; it is not a substitute for network isolation. Do not
-attach unrelated containers. Private network subnet changes require matching
-ACL changes. Never enable public UDP/53. The host firewall and upstream filtering
+outside access and IPv6 independently. Dev19 uses a dedicated bridge with Docker-managed IPAM, not a hard-coded
+subnet. On supported little-endian Linux amd64/arm64 the entrypoint reads
+`/proc/net/route` in its own network namespace, generates one gateway `/32`
+ACL in `/run/resolver/recursive.conf` and runs `unbound-checkconf` before
+starting. The base `/etc/unbound/recursive.conf` remains immutable and contains
+only loopback allow and default refusal; it also remains the stable control
+socket configuration for `unbound-control`. No default route means loopback
+only; malformed or multiple default routes stop startup. The generated file
+is recreated on restart; no host route changes or Docker socket are needed.
+The internal benchmark deliberately uses its separate reviewed fixture
+configuration. Arbitrary extra client ACLs are not exposed in this release.
+Do not attach unrelated containers or mutate network membership while running.
+The gateway ACL is not a substitute for network isolation: Docker NAT or proxy
+traffic can share its apparent source, including unwanted traffic if host
+filtering fails. Docker versions before 28.0.0 have a documented same-L2
+loopback publishing issue; verify independent external refusal before use.
+See https://docs.docker.com/engine/network/port-publishing/.
+If the host cannot safely publish ports, a Linux-only disposable direct-bridge
+probe without publication is available; see LINUX-ACCEPTANCE. This is not a
+production deployment profile. Never enable public UDP/53. The host firewall and upstream filtering
 must be validated before any non-loopback binding. Public encrypted access is
 not implemented in this release.
+
+### Migrate a dev18 fixed-bridge installation
+
+This is a reviewed configuration migration, not an image-only update. Back up
+DNSSEC using the existing stopped-instance procedure; retain the old reviewed
+Compose file and verified image digest. Before replacing source, stop the
+old project and use `docker compose -f compose.yaml down` **without `-v`**
+(or `make clean` for the development project). Keep the same Compose project
+identity, `.env`, storage source and volume. Never prune other networks or
+volumes. Install the new reviewed source and compatible image, run the usual
+state preflight, start and test host UDP/TCP plus peer refusal. Docker may choose
+a different subnet at recreation; no DNSSEC migration is intended. If an old
+network cannot be recreated because of a conflict, do not delete foreign
+networks; halt rollback and review the prior configuration separately.
+
+For rollback across this boundary restore the prior Compose file **and** image
+with the original network and state source. `deploy.pl` image-only rollback
+rejects changed Compose hashes; do not edit the journal to bypass this guard.
+For automatic rollback qualification use two verified dev19-compatible images
+with unchanged Compose. Older images depend on their fixed ACL and cannot be
+assumed to work with automatically allocated networks.
 
 ## State, backup and restoration
 

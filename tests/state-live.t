@@ -28,7 +28,7 @@ chdir $dir or die "chdir $dir: $!";
 my $compose = read_bytes("$root/compose.yaml");
 # Allocate loopback ports and a subnet automatically, never use the operator project.
 $compose =~ s/\$\{DNS_PORT:-1053\}//g;
-$compose =~ s/    ipam:\n      config:\n        - subnet: 172\.30\.53\.0\/24\n// or die 'unexpected Compose network layout';
+$compose !~ /subnet:/ or die 'unexpected fixed Compose subnet';
 write_bytes('compose.yaml', $compose);
 local %ENV = %ENV;
 delete @ENV{grep { /^COMPOSE_/ || $_ eq 'DNSSEC_STATE_SOURCE' } keys %ENV};

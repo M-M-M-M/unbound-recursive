@@ -5,3 +5,5 @@
 !scripts/
 !scripts/entrypoint.sh
 !scripts/healthcheck.sh
+!scripts/render-config.sh
+!scripts/gateway-acl.awk

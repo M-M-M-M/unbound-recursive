@@ -12,6 +12,10 @@ blocklist service.
 Default listeners are host loopback only. Container process is non-root with
 all capabilities dropped, read-only root, private writable state/tmpfs, bounded
 resources and no Docker socket. The control socket is an administrative interface.
+Dev19 derives a single gateway /32 authorization from the container routing
+table, not the whole bridge. No default route means loopback-only; invalid
+or ambiguous input stops startup. A gateway source address is not proof of
+client identity, especially after NAT or proxying.
 Default IPv4-only is intentional; AAAA lookup support is independent. Review
 Docker version and actual network exposure, including IPv6, before production.
 Neither rate limits nor minimal responses make an open UDP resolver safe.

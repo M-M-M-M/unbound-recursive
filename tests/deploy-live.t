@@ -20,7 +20,7 @@ $old ne $new or BAIL_OUT('two distinct digests required');
 for (keys %ENV) { /\A(?:COMPOSE_.*|UNBOUND_IMAGE|DNS_PORT|DNSSEC_STATE_SOURCE)\z/ and BAIL_OUT("unset $_ before lab test"); }
 my $source = abs_path("$FindBin::Bin/..");
 my $cwd = getcwd();
-# Random Compose project name from directory basename. Fixed subnet/port in the
+# Random Compose project name from directory basename. Fixed port (legacy images additionally require their original subnet) in the
 # unchanged production Compose example must be unused on this disposable host.
 my $dir = tempdir('unbound-live-XXXXXXXX', TMPDIR => 1, CLEANUP => 0);
 # Compose requires lowercase project names. File::Temp may produce uppercase.
@@ -34,7 +34,7 @@ if ($lower ne $dir) {
 }
 chdir $dir or BAIL_OUT("chdir: $!");
 make_path(qw(scripts tests security monitoring backups), {mode => 0700});
-for my $file (qw(compose.yaml scripts/deploy.pl scripts/state.sh tests/integration.sh tests/package-policy.sh security/github-provenance.cue monitoring/export-stats.pl)) {
+for my $file (qw(compose.yaml scripts/deploy.pl scripts/state.sh tests/integration.sh tests/host-probe.pl tests/package-policy.sh security/github-provenance.cue monitoring/export-stats.pl)) {
     copy("$source/$file", $file) or BAIL_OUT("copy $file: $!");
     chmod((stat("$source/$file"))[2] & 0777, $file) or BAIL_OUT("chmod $file: $!");
 }

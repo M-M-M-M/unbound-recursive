@@ -4,7 +4,7 @@ A self-hosted recursive DNS resolver based on Unbound and Debian slim. No public
 recursive forwarder is used. The default deployment is private, not a public
 DNS service. DNSSEC authenticates signed DNS data; it does not encrypt recursion.
 
-**Status: 0.1.0-dev18 — monitoring usability and release candidate preparation, not production-qualified.**
+**Status: 0.1.0-dev19 — automatically allocated private bridge and gateway-only ACL, not production-qualified.**
 Dev6 passed macOS M1 recovery tests; dev7 CI passed functional tests but was
 blocked by four CRITICAL findings. Dev8 replaces the in-container BIND DNS
 client with LDNS drill, retaining Debian upgrades, the CVE policy and empty
@@ -22,7 +22,8 @@ release blockers, not deferred to a later version.
 Requirements: Docker Engine or Docker Desktop, Compose v2 (2.24.4+ for optional
 monitoring override), Make or the equivalent Compose commands. Outbound UDP and
 TCP port 53 to authoritative DNS servers, correct clock, and working registry
-access for image pulls. Check port 1053 and subnet 172.30.53.0/24 are free first.
+access for image pulls. Check port 1053, available Docker address pools and host routes first.
+Docker allocates a dedicated bridge automatically. See [network and migration](docs/DEPLOYMENT.md#dns-access).
 
 ```sh
 make build
@@ -41,8 +42,12 @@ The default Compose file publishes TCP and UDP only on IPv4 loopback at port
 The container listens on 5353, uses UID/GID 10001 (container-only proposed ID),
 no Linux capabilities, read-only root, bounded resources and rotated logs.
 Docker's own privileges are separate. The bridge is IPv4-only by design in this
-first version. AAAA records can still be resolved. Do not attach untrusted
-containers to the resolver network. Never change the bind to `0.0.0.0`.
+first version. At startup, the immutable base is rendered into private tmpfs
+with only the detected IPv4 default gateway (/32) added to the loopback ACL.
+An internal network without a default route stays loopback-only. Invalid or
+ambiguous routing information prevents startup. AAAA records can still be resolved. Do not attach untrusted
+containers to the resolver network. Never change the bind to `0.0.0.0`. On Docker Engine older than 28,
+loopback publishing alone is insufficient; use the [host acceptance runbook](docs/LINUX-ACCEPTANCE.md) before publishing any port.
 
 To test a published image (only after CI has succeeded and package visibility
 has been reviewed), without building locally:

@@ -12,7 +12,7 @@ for binary in unbound unbound-control drill; do
     printf '%s\n' "$dependencies"
     case $dependencies in *'not found'*) exit 1 ;; esac
 done
-printf '\n== Unbound build and effective configuration ==\n'
+printf '\n== Unbound build and static base configuration (offline) ==\n'
 unbound -V 2>&1
 cp /usr/share/dns/root.key /state/root.key
 for option in module-config do-ip6 do-udp do-tcp val-permissive-mode harden-dnssec-stripped; do

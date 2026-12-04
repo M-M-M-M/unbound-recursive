@@ -97,3 +97,15 @@ handling and document transient errors rather than investigating or altering
 the collection path. Review the real command smoke test, updated CVE scan,
 notification delivery and representative Linux acceptance before RC approval.
 No long-run repetition is planned unless a relevant component changes.
+
+
+## dev19 network portability correction
+
+Keep a dedicated IPv4 bridge with automatic Docker IPAM, render a gateway-only
+ACL at startup, refuse other sources and test actual host UDP/TCP and peer
+refusal on two simultaneous bridges and an internal network. Preserve immutable
+base, state and monitoring interfaces; use no additional runtime packages.
+Qualify source/NAT/firewall and explicit configuration migration/rollback.
+Host Docker engine maintenance is a separate operator-approved audit, not a
+prerequisite to prepare this snapshot; do not claim safe port publication on
+legacy engines without independent evidence.

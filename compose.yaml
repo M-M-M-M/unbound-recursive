@@ -30,8 +30,6 @@ services:
 networks:
   resolver:
     driver: bridge
-    ipam:
-      config:
-        - subnet: 172.30.53.0/24
+    enable_ipv6: false
 volumes:
   state:

@@ -1,21 +1,21 @@
 # 0.1.0 release candidate evidence checklist
 
-This is an operator sign-off checklist, not release approval. The production
-image and security policy are unchanged in dev18. See [validation](VALIDATION.md),
+This is an operator sign-off checklist, not release approval. Dev19 changes the startup ACL and bridge layout; the Debian package recipe
+and security policy are unchanged. A new signed digest and scans are required. See [validation](VALIDATION.md),
 [hardening](HARDENING.md), [deployment](DEPLOYMENT.md), [monitoring](MONITORING.md)
 and [performance evidence](PERFORMANCE-EVIDENCE.md).
 
 | Gate | Last known evidence | Remaining action |
 |---|---|---|
-| Core and state recovery | dev16 corrected 362 unit assertions passed; dev15 CI reported passed | Repeat dev18 local and CI checks; verify on representative Linux hosts |
-| Network and process hardening | dev15 isolated IPv4 ACL and process checks passed | Host firewall, IPv6 exposure, NAT/source IP, SELinux and numeric ownership |
-| Signed immutable deployment and rollback | dev12 operator reported two signed index deployment/rollback qualification passed | Verify current approved index, SBOM, provenance and recovery on deployment host |
+| Core and state recovery | dev16 corrected 362 unit assertions passed; dev15 CI reported passed | Dev19 local/native CI tests and representative Linux host checks |
+| Network and process hardening | dev18 previous checks reported passed; dev19 gateway tests implemented | Qualify host UDP/TCP, same-bridge refusal, two bridges, restart, firewall, IPv6, NAT, SELinux and numeric ownership |
+| Signed immutable deployment and rollback | dev12 operator reported two signed index deployment/rollback qualification passed | Verify new index and attestations; manual config migration across dev18/dev19; signed rollback between compatible images |
 | DNSSEC | Local state recovery and dev17 deterministic fixture 4/4 on ARM64 | Verify native CI test logs and anchor rollover/migration evidence |
 | Endurance DNS | 1k 60 min, independent 10k 10 min and dev17 day soak PASS | No repeat unless relevant changes or failures |
 | Native comparison | Both native CI archives reviewed | Controlled-host repeat if needed; not equivalent to exact published image |
-| Monitoring | dev16.1 72 operations assertions, dev17 49 h storage/physical retention | Validate new CLI, notification delivery, absence/errors |
-| CVE review | dev17 both runtime audits and four scan inventories compared, 25 HIGH IDs triaged | Re-scan exact candidate digest; approve risk dispositions |
-| Documentation | Updated runbooks and dev18 evidence | Review all operator commands, deployment paths and evidence before approval |
+| Monitoring | dev16.1 72 operations assertions, dev17 49 h storage/physical retention | Dev18 CLI/CSV validated by operator; actual notification delivery and absence/errors remain |
+| CVE review | dev18 exact digest rescanned, 24 HIGH IDs; dev17 triage retained | Re-scan exact candidate digest; approve risk dispositions |
+| Documentation | Updated runbooks and dev19 network migration | Review all operator commands, deployment paths and evidence before approval |
 
 ## Current vulnerability evidence
 
@@ -45,4 +45,4 @@ configuration, credentials or raw private operational logs.
    production deployment or stable release is authorized by these tests.
 
 Use the [current security review](CURRENT-SECURITY-REVIEW.md) and [Linux host
-acceptance runbook](LINUX-ACCEPTANCE.md) for the remaining dev18 gates.
+acceptance runbook](LINUX-ACCEPTANCE.md) for the remaining dev19 gates.

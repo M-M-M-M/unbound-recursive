@@ -40,6 +40,8 @@ jobs:
         run: make audit-runtime > runtime-audit.txt
       - name: Qualify deterministic DNSSEC validation
         run: make test-dnssec
+      - name: Qualify automatically allocated bridge ACLs
+        run: make test-network
       - name: Record image size
         run: |
           docker image inspect unbound-recursive:dev --format '{{.Size}}' > image-size-bytes.txt

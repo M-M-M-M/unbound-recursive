@@ -7,16 +7,16 @@ Once action is done, remove the priority number.
 
 ## 0.1.0 — security-first release gates
 
-- [ ] Approve risk dispositions after reviewed runtime audits on both architectures for the 25 HIGH IDs triaged in dev17; retain drill and guard; no exceptions. 0️⃣
+- [ ] Approve risk dispositions after reviewed runtime audits on both architectures for the 24 HIGH IDs in dev18 re-scan (25 originally triaged in dev17); retain drill and guard; no exceptions. 0️⃣
 - [ ] Review full host hardening reference, pinned Actions and transitive installers; qualify pinned base refresh and dev10 build. 1️⃣
-- [ ] Retain reviewed dev17 scan/audit artifacts; re-scan the exact candidate digest and confirm signature/attestations and scheduled runs. 2️⃣
+- [ ] Retain reviewed dev17/dev18 scan/audit artifacts; re-scan the new dev19 candidate digest and confirm signature/attestations and scheduled runs. 2️⃣
 - [ ] Retain dev12 operator qualification evidence and qualify on Linux amd64 production-like host. 3️⃣
 - [ ] Verify non-root effective privileges, protected deployment paths, SELinux, resource limits, firewall and Docker routes. 4️⃣
 - [ ] Complete production-like Linux numeric ownership/SELinux, trust anchor rollover and migration; dev12 local volume/bind recovery and purge reported successful. 5️⃣
-- [ ] Probe IPv4/IPv6 exposure and unauthorized isolated lab clients; check source-IP NAT behavior. 6️⃣
+- [ ] Qualify automatic bridge/gateway ACL (two bridges, internal bridge, host UDP/TCP, peers, restart); verify actual IPv4/IPv6 exposure and source-IP NAT behavior. 6️⃣
 - [ ] Audit installed package inventory and qualify signed deployment on isolated production-like host; dev12 manual CI workflow reported passed. 7️⃣
 - [ ] Qualify real notification delivery, per-host absence/error and deployment-specific permissions; dev17 daily storage and physical retention evidence reviewed. 8️⃣
-- [ ] Validate dev18 CLI on real Docker, obtain native CI DNSSEC logs if needed, and qualify host trust-anchor rollover/migration. Do not repeat long runs absent meaningful changes. 9️⃣
+- [ ] Qualify dev19 native DNSSEC, config migration and compatible signed rollback; verify host trust-anchor rollover/migration. Do not repeat long runs absent meaningful changes. 9️⃣
 - [ ] Record all acceptance evidence and approve release before any production deployment. 🔟
 
 ## Later milestones
@@ -27,6 +27,8 @@ Once action is done, remove the priority number.
 - [ ] 1.0.0: full operational and recovery qualification for supported deployment profiles. #️⃣
 
 ## Completed
+
+- [x] Dev18 operator: local tests and CLI/CSV (11 rows, 0600, ignored) reported successful, CI passed, three SHA-pinned dependency PRs merged, index signature/provenance and both SBOMs verified; 4 December scans reviewed.
 
 - [x] Dev17 operator: deterministic DNSSEC 4/4 on macOS ARM64; both native runtime audit and scan archives match the prior vulnerability inventory. 24 h synthetic DNS soak PASS; 49 h monitoring exercise confirms physical shard expiry and low storage. Eleven isolated file-read errors and a short flush/collection warning episode are documented as non-blocking by operator decision; no cause asserted. Dev18 adds ergonomic commands; new live checks pending.
 

@@ -10,7 +10,7 @@ by this document. Status reflects source inspection, not live validation.
 | Non-root process | Configured | Effective UID/GID and no elevated capabilities |
 | Read-only filesystem | Configured | Inspect mounts, writable state and tmpfs only |
 | Least privilege | Configured | No privileged mode, host namespaces, devices or Docker socket; validate actual privileges |
-| Private DNS | Configured | Loopback host bindings, independent IPv4/IPv6 refusal probes, bridge ACL and NAT verification |
+| Private DNS | Configured | Loopback host bindings, generated gateway-only ACL, same-bridge peer refusal, independent IPv4/IPv6 probes and NAT verification |
 | Resource and log budgets | Configured | Measured limits, restart and load/rotation tests |
 | DNSSEC | Configured | Valid and bogus DNSSEC tests, persistent trust anchor, recovery |
 | CI trust | Dev8 CI passed; review pending | Pin action revisions, review dependency changes and minimum token permissions; no secrets on untrusted PRs |

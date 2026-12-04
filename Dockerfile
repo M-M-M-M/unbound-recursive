@@ -8,7 +8,8 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-reco
     && install -d -m 0750 -o 10001 -g 10001 /state /run/resolver \
     && test -s /usr/share/dns/root.key && test -s /usr/share/dns/root.hints
 COPY config/unbound.conf /etc/unbound/recursive.conf
-COPY --chmod=0755 scripts/entrypoint.sh scripts/healthcheck.sh /usr/local/bin/
+COPY --chmod=0755 scripts/entrypoint.sh scripts/healthcheck.sh scripts/render-config.sh /usr/local/bin/
+COPY --chmod=0644 scripts/gateway-acl.awk /usr/local/bin/
 USER 10001:10001
 EXPOSE 5353/udp 5353/tcp
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

@@ -7,6 +7,21 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Changed (dev19)
+
+- Allocate a dedicated IPv4 bridge via Docker IPAM instead of a fixed subnet.
+  Render only the discovered default gateway /32 into private tmpfs at startup;
+  retain loopback and default refusal. No default route means loopback-only;
+  malformed/ambiguous route data stops startup. No additional runtime packages.
+- Require real host UDP/TCP synthetic probes during integration and native
+  network qualification before publishing; test simultaneous bridges, internal
+  bridge, unauthorized peers and restart. Provide Linux no-publication test
+  mode for reviewed legacy hosts.
+- Document state-preserving configuration migration and compatible rollback;
+  do not couple resolver qualification to a host Docker engine upgrade.
+- Preserve the merged Dependabot action pins; restore the omitted `.gitignore`
+  from dev18. Record the verified dev18 re-scan as historical evidence.
+
 ### Added (dev18)
 
 - Compact read-only lab measurement, separate raw diagnostics, continuous

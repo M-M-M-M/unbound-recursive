@@ -13,5 +13,12 @@ fi
 [ -s /state/root.key ] && [ -w /state/root.key ] && [ -w /state ] || {
     echo 'DNSSEC trust-anchor state is missing or not writable' >&2; exit 1;
 }
-/usr/sbin/unbound-checkconf /etc/unbound/recursive.conf
-exec /usr/sbin/unbound -d -c /etc/unbound/recursive.conf
+# Keep the immutable base available to unbound-control; render the running
+# configuration into the existing private tmpfs on every start/restart.
+config=$(mktemp /run/resolver/recursive.conf.XXXXXX)
+trap 'rm -f "$config"' EXIT HUP INT TERM
+/usr/local/bin/render-config.sh /etc/unbound/recursive.conf /proc/net/route > "$config"
+/usr/sbin/unbound-checkconf "$config"
+mv "$config" /run/resolver/recursive.conf
+trap - EXIT HUP INT TERM
+exec /usr/sbin/unbound -d -c /run/resolver/recursive.conf

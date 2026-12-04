@@ -15,8 +15,11 @@ are read without a GitHub account, token, GitHub CLI or registry login.
 Keep the checked-in `security/github-provenance.cue` with the reviewed scripts.
 Use the default trusted Sigstore configuration and verify registry access as
 the operator. See [supply-chain security](SUPPLY-CHAIN.md).
+Dev19 changes the Compose network layout; follow the explicit configuration
+migration in [deployment](DEPLOYMENT.md#migrate-a-dev18-fixed-bridge-installation)
+before using image-only update/rollback.
 Run from a protected, operator-owned directory containing the reviewed
-`compose.yaml`, `scripts/` and `tests/` of this revision. All files/parents
+`compose.yaml`, `scripts/` and `tests/` of this revision (including host-probe.pl). All files/parents
 must be trusted and not writable by application accounts. `.env` must be a
 regular operator-owned file, not group/world writable (0600 recommended),
 containing only literal `UNBOUND_IMAGE`, optional `DNS_PORT` and optional
@@ -115,13 +118,13 @@ file replacement is not a guarantee of durability after host/power failure.
 - `prove -v tests/deploy.t` tests orchestration using mocked tools (no Docker).
 - Once a newer candidate is published, dispatch **Qualify signed deployment and rollback**
   on `main` in GitHub Actions. Supply two distinct signed, approved manifest
-  digests (for example dev8 and the newer candidate, only if both pass the new verifier).
+  digests compatible with the same Compose/ACL layout (for dev19, two dev19-compatible candidates).
   The read-only workflow runs on fresh native amd64/arm64 runners. It exercises
   install, deliberate acceptance-test failure and automatic rollback, successful
   update, backup checksum, real stats export, manual rollback and final integration.
   No credentials, production host or remote deployment are involved.
 - The same test is available on a **disposable Docker host** with free port
-  1053 and subnet 172.30.53.0/24. Do not run alongside a real resolver; use a
+  1053 and available Docker address pools. Do not run alongside a real resolver; use a
   trusted local Docker context. The test copies the reviewed files into a random
   lab project, removes only its resources and retains local lab evidence.
 
